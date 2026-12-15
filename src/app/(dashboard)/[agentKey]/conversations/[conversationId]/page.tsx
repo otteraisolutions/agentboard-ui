@@ -7,7 +7,7 @@ import { StatusBadge } from "@/components/shared/StatusBadge";
 import { ConversationTimeline } from "@/components/conversations/ConversationTimeline";
 import { ConversationNotesPanel } from "@/components/conversations/ConversationNotesPanel";
 import { conversationsApi } from "@/lib/api/conversations";
-import { ConversationDetail } from "@/lib/types/conversation";
+import { ChatMessage, ConversationDetail } from "@/lib/types/conversation";
 
 export default function ConversationDetailPage({
   params,
@@ -34,6 +34,7 @@ export default function ConversationDetailPage({
   }
 
   const { conversation, user } = detail;
+  const messages = messagesOf(detail.messages, conversationId);
 
   return (
     <div className="flex flex-col gap-4">
@@ -59,7 +60,7 @@ export default function ConversationDetailPage({
         </div>
         <div>
           <dt className="text-muted-foreground">Mensajes</dt>
-          <dd>{conversation.messageCount ?? "—"}</dd>
+          <dd>{messages.length}</dd>
         </div>
         <div>
           <dt className="text-muted-foreground">Tema</dt>
@@ -69,7 +70,7 @@ export default function ConversationDetailPage({
 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="lg:col-span-2">
-          <ConversationTimeline messages={detail.messages} />
+          <ConversationTimeline messages={messages} />
         </div>
         <div>
           <ConversationNotesPanel agentKey={agentKey} conversationId={conversationId} initialNotes={detail.notes} />
@@ -77,6 +78,19 @@ export default function ConversationDetailPage({
       </div>
     </div>
   );
+}
+
+// El backend devuelve cada mensaje dos veces (misma clave de origen repetida en
+// messageSourceKeys) y mezcla los de otras conversaciones de la misma persona: se descartan
+// los repetidos por messageId y los de otra conversación.
+function messagesOf(messages: ChatMessage[], conversationId: string): ChatMessage[] {
+  const seen = new Set<string>();
+  return messages.filter((m) => {
+    if (m.conversationId && m.conversationId !== conversationId) return false;
+    if (seen.has(m.messageId)) return false;
+    seen.add(m.messageId);
+    return true;
+  });
 }
 
 function formatDate(value: string | null): string {
