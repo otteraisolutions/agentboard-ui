@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { ConversationFilters } from "@/components/conversations/ConversationFilters";
 import { ConversationsTable } from "@/components/conversations/ConversationsTable";
 import { conversationsApi, ListConversationsParams } from "@/lib/api/conversations";
+import { digitsOf, internalNumbersApi } from "@/lib/api/internalNumbers";
 import { ConversationSummary } from "@/lib/types/conversation";
 
 export default function ConversationsPage({ params }: { params: Promise<{ agentKey: string }> }) {
@@ -13,6 +14,8 @@ export default function ConversationsPage({ params }: { params: Promise<{ agentK
   const [items, setItems] = useState<ConversationSummary[]>([]);
   const [cursor, setCursor] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [hideInternal, setHideInternal] = useState(true);
+  const [actionError, setActionError] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -42,14 +45,38 @@ export default function ConversationsPage({ params }: { params: Promise<{ agentK
     setCursor(page.nextCursor);
   }
 
+  async function toggleInternal(conversation: ConversationSummary) {
+    setActionError(false);
+    try {
+      if (conversation.internal) {
+        await internalNumbersApi.unmark(agentKey, conversation.phoneNumber);
+      } else {
+        await internalNumbersApi.add(agentKey, conversation.phoneNumber);
+      }
+      const digits = digitsOf(conversation.phoneNumber);
+      setItems((prev) =>
+        prev.map((item) => (digitsOf(item.phoneNumber) === digits ? { ...item, internal: !conversation.internal } : item)),
+      );
+    } catch {
+      setActionError(true);
+    }
+  }
+
+  const visibleItems = hideInternal ? items.filter((item) => !item.internal) : items;
+
   return (
     <div className="flex flex-col gap-4">
       <ConversationFilters initial={filters} onChange={setFilters} />
+      <label className="flex items-center gap-2 text-sm text-muted-foreground">
+        <input type="checkbox" checked={hideInternal} onChange={(event) => setHideInternal(event.target.checked)} />
+        Ocultar números internos (equipo y pruebas)
+      </label>
+      {actionError && <p className="text-sm text-destructive">No se pudo actualizar el número. Intenta de nuevo.</p>}
       {isLoading ? (
         <p className="text-sm text-muted-foreground py-8 text-center">Cargando conversaciones...</p>
       ) : (
         <>
-          <ConversationsTable agentKey={agentKey} items={items} />
+          <ConversationsTable agentKey={agentKey} items={visibleItems} onToggleInternal={toggleInternal} />
           {cursor && (
             <div className="flex justify-center">
               <Button variant="outline" onClick={loadMore}>

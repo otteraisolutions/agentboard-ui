@@ -10,6 +10,7 @@ export interface ConversationSummary {
   topic: string | null;
   userId: string | null;
   userName: string | null;
+  internal: boolean;
 }
 
 export interface ChatMessage {
