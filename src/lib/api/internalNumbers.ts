@@ -1,4 +1,5 @@
 import { apiDelete, apiGet, apiPost } from "@/lib/api/client";
+import { contactKey } from "@/lib/api/contactLabels";
 
 export interface InternalNumber {
   id: number;
@@ -7,7 +8,6 @@ export interface InternalNumber {
   createdAt: string | null;
 }
 
-export const digitsOf = (phone: string) => phone.replace(/\D/g, "");
 
 export const internalNumbersApi = {
   list: (agentKey: string) => apiGet<InternalNumber[]>(`/agents/${agentKey}/internal-numbers`),
@@ -16,7 +16,7 @@ export const internalNumbersApi = {
   remove: (agentKey: string, id: number) => apiDelete<void>(`/agents/${agentKey}/internal-numbers/${id}`),
   /** Quita la marca buscando el registro por los dígitos del teléfono. */
   async unmark(agentKey: string, phoneNumber: string) {
-    const digits = digitsOf(phoneNumber);
+    const digits = contactKey(phoneNumber);
     const match = (await internalNumbersApi.list(agentKey)).find((item) => item.phoneNumber === digits);
     if (match) await internalNumbersApi.remove(agentKey, match.id);
   },

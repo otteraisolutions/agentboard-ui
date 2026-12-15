@@ -1,19 +1,22 @@
 import Link from "next/link";
-import { MessageSquareText, UserRound, UsersRound } from "lucide-react";
+import { MessageSquareText, Pencil, UserRound, UsersRound } from "lucide-react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { ConversationSummary } from "@/lib/types/conversation";
+import { isPhoneLike } from "@/lib/api/contactLabels";
 
 export function ConversationsTable({
   agentKey,
   items,
   onToggleInternal,
+  onEditLabel,
 }: {
   agentKey: string;
   items: ConversationSummary[];
   onToggleInternal?: (conversation: ConversationSummary) => void;
+  onEditLabel?: (conversation: ConversationSummary) => void;
 }) {
   if (items.length === 0) {
     return <p className="text-sm text-muted-foreground py-8 text-center">No hay conversaciones para los filtros seleccionados.</p>;
@@ -38,7 +41,12 @@ export function ConversationsTable({
           {items.map((conversation) => (
             <TableRow key={conversation.conversationId}>
               <TableCell className="font-medium">
-                {conversation.phoneNumber}
+                {conversation.label && <span className="block text-foreground">{conversation.label}</span>}
+                <span className={conversation.label ? "text-xs font-normal text-muted-foreground" : undefined}>
+                  {isPhoneLike(conversation.phoneNumber)
+                    ? conversation.phoneNumber
+                    : `Usuario sin número (…${conversation.phoneNumber.slice(-6)})`}
+                </span>
                 {conversation.internal && (
                   <Badge variant="secondary" className="ml-2">
                     Interno
@@ -55,6 +63,17 @@ export function ConversationsTable({
               <TableCell className="text-muted-foreground">{formatDate(conversation.lastMessageAt)}</TableCell>
               <TableCell>
                 <div className="flex justify-end gap-1.5">
+                  {onEditLabel && (
+                    <Button
+                      variant="secondary"
+                      size="icon-sm"
+                      aria-label="Poner o cambiar etiqueta"
+                      title="Poner o cambiar etiqueta"
+                      onClick={() => onEditLabel(conversation)}
+                    >
+                      <Pencil className="size-4" />
+                    </Button>
+                  )}
                   {onToggleInternal && (
                     <Button
                       variant="secondary"
