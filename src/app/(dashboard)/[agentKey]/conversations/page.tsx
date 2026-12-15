@@ -5,7 +5,8 @@ import { Button } from "@/components/ui/button";
 import { ConversationFilters } from "@/components/conversations/ConversationFilters";
 import { ConversationsTable } from "@/components/conversations/ConversationsTable";
 import { conversationsApi, ListConversationsParams } from "@/lib/api/conversations";
-import { digitsOf, internalNumbersApi } from "@/lib/api/internalNumbers";
+import { contactKey, contactLabelsApi } from "@/lib/api/contactLabels";
+import { internalNumbersApi } from "@/lib/api/internalNumbers";
 import { ConversationSummary } from "@/lib/types/conversation";
 
 export default function ConversationsPage({ params }: { params: Promise<{ agentKey: string }> }) {
@@ -53,9 +54,27 @@ export default function ConversationsPage({ params }: { params: Promise<{ agentK
       } else {
         await internalNumbersApi.add(agentKey, conversation.phoneNumber);
       }
-      const digits = digitsOf(conversation.phoneNumber);
+      const digits = contactKey(conversation.phoneNumber);
       setItems((prev) =>
-        prev.map((item) => (digitsOf(item.phoneNumber) === digits ? { ...item, internal: !conversation.internal } : item)),
+        prev.map((item) => (contactKey(item.phoneNumber) === digits ? { ...item, internal: !conversation.internal } : item)),
+      );
+    } catch {
+      setActionError(true);
+    }
+  }
+
+  async function editLabel(conversation: ConversationSummary) {
+    const next = window.prompt(
+      "Etiqueta para este contacto (déjala vacía para quitarla):",
+      conversation.label ?? "",
+    );
+    if (next === null) return;
+    setActionError(false);
+    try {
+      const saved = await contactLabelsApi.set(agentKey, conversation.phoneNumber, next);
+      const key = contactKey(conversation.phoneNumber);
+      setItems((prev) =>
+        prev.map((item) => (contactKey(item.phoneNumber) === key ? { ...item, label: saved.label || null } : item)),
       );
     } catch {
       setActionError(true);
@@ -76,7 +95,12 @@ export default function ConversationsPage({ params }: { params: Promise<{ agentK
         <p className="text-sm text-muted-foreground py-8 text-center">Cargando conversaciones...</p>
       ) : (
         <>
-          <ConversationsTable agentKey={agentKey} items={visibleItems} onToggleInternal={toggleInternal} />
+          <ConversationsTable
+            agentKey={agentKey}
+            items={visibleItems}
+            onToggleInternal={toggleInternal}
+            onEditLabel={editLabel}
+          />
           {cursor && (
             <div className="flex justify-center">
               <Button variant="outline" onClick={loadMore}>
