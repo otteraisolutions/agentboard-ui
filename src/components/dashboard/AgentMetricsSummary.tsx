@@ -55,6 +55,11 @@ export function AgentMetricsSummary({ agentKey, dateFrom }: { agentKey: string; 
         <StatTile label="Conversaciones" value={metrics.totalConversations} />
         <StatTile label="Mensajes" value={metrics.totalMessages} />
       </div>
+      {!!metrics.internalConversations && (
+        <p className="text-xs text-muted-foreground">
+          No incluye {metrics.internalConversations} conversaciones de números internos.
+        </p>
+      )}
 
       {statusEntries.length > 0 && (
         <div className="flex flex-wrap gap-1.5">

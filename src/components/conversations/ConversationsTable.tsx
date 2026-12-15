@@ -1,11 +1,20 @@
 import Link from "next/link";
-import { MessageSquareText, UserRound } from "lucide-react";
+import { MessageSquareText, UserRound, UsersRound } from "lucide-react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { ConversationSummary } from "@/lib/types/conversation";
 
-export function ConversationsTable({ agentKey, items }: { agentKey: string; items: ConversationSummary[] }) {
+export function ConversationsTable({
+  agentKey,
+  items,
+  onToggleInternal,
+}: {
+  agentKey: string;
+  items: ConversationSummary[];
+  onToggleInternal?: (conversation: ConversationSummary) => void;
+}) {
   if (items.length === 0) {
     return <p className="text-sm text-muted-foreground py-8 text-center">No hay conversaciones para los filtros seleccionados.</p>;
   }
@@ -28,7 +37,14 @@ export function ConversationsTable({ agentKey, items }: { agentKey: string; item
         <TableBody>
           {items.map((conversation) => (
             <TableRow key={conversation.conversationId}>
-              <TableCell className="font-medium">{conversation.phoneNumber}</TableCell>
+              <TableCell className="font-medium">
+                {conversation.phoneNumber}
+                {conversation.internal && (
+                  <Badge variant="secondary" className="ml-2">
+                    Interno
+                  </Badge>
+                )}
+              </TableCell>
               <TableCell className="text-muted-foreground">{conversation.userName ?? "—"}</TableCell>
               <TableCell>
                 <StatusBadge status={conversation.status} />
@@ -39,6 +55,17 @@ export function ConversationsTable({ agentKey, items }: { agentKey: string; item
               <TableCell className="text-muted-foreground">{formatDate(conversation.lastMessageAt)}</TableCell>
               <TableCell>
                 <div className="flex justify-end gap-1.5">
+                  {onToggleInternal && (
+                    <Button
+                      variant="secondary"
+                      size="icon-sm"
+                      aria-label={conversation.internal ? "Quitar marca de interno" : "Marcar como número interno"}
+                      title={conversation.internal ? "Quitar marca de interno" : "Marcar como número interno"}
+                      onClick={() => onToggleInternal(conversation)}
+                    >
+                      <UsersRound className="size-4" />
+                    </Button>
+                  )}
                   <Button
                     variant="secondary"
                     size="icon-sm"

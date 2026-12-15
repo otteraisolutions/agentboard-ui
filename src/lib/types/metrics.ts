@@ -4,4 +4,5 @@ export interface AgentMetrics {
   conversationsByStatus: Record<string, number>;
   totalMessages: number;
   pendingCasesByStatus: Record<string, number> | null;
+  internalConversations?: number;
 }
