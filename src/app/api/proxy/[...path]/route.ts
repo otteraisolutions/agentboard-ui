@@ -39,7 +39,9 @@ async function proxy(request: NextRequest, context: RouteContext): Promise<NextR
     }
   }
 
-  const responseBody = await backendResponse.text();
+  // Una respuesta 204/205/304 no puede llevar cuerpo (ni siquiera vacío): new Response lanza error.
+  const hasNoBody = [204, 205, 304].includes(backendResponse.status);
+  const responseBody = hasNoBody ? null : await backendResponse.text();
   const response = new NextResponse(responseBody, {
     status: backendResponse.status,
     headers: { "Content-Type": backendResponse.headers.get("content-type") ?? "application/json" },
