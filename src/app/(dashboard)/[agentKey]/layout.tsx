@@ -15,6 +15,7 @@ function AgentTabs({ agentKey }: { agentKey: string }) {
   const tabs = [
     { href: `/${agentKey}/conversations`, label: "Conversaciones" },
     { href: `/${agentKey}/users`, label: "Usuarios" },
+    { href: `/${agentKey}/unanswered`, label: "Sin respuesta" },
   ];
 
   return (
