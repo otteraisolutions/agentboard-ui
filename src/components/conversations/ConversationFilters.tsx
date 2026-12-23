@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { ListConversationsParams } from "@/lib/api/conversations";
 
 const STATUS_OPTIONS = ["active", "completed", "expired", "closed"];
+const SOURCE_OPTIONS = [{ value: "web", label: "Página web" }];
 
 export function ConversationFilters({
   initial,
@@ -18,6 +19,7 @@ export function ConversationFilters({
 }) {
   const [phoneNumber, setPhoneNumber] = useState(initial.phoneNumber ?? "");
   const [status, setStatus] = useState(initial.status ?? "");
+  const [source, setSource] = useState(initial.source ?? "");
   const [dateFrom, setDateFrom] = useState(initial.dateFrom ?? "");
   const [dateTo, setDateTo] = useState(initial.dateTo ?? "");
 
@@ -25,6 +27,7 @@ export function ConversationFilters({
     onChange({
       phoneNumber: phoneNumber || undefined,
       status: status || undefined,
+      source: source || undefined,
       dateFrom: dateFrom ? new Date(dateFrom).toISOString() : undefined,
       dateTo: dateTo ? new Date(dateTo).toISOString() : undefined,
     });
@@ -33,6 +36,7 @@ export function ConversationFilters({
   function clear() {
     setPhoneNumber("");
     setStatus("");
+    setSource("");
     setDateFrom("");
     setDateTo("");
     onChange({});
@@ -61,6 +65,22 @@ export function ConversationFilters({
             {STATUS_OPTIONS.map((option) => (
               <SelectItem key={option} value={option}>
                 {option}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+      <div className="flex flex-col gap-1.5">
+        <Label>Origen</Label>
+        <Select value={source || "all"} onValueChange={(value) => setSource(!value || value === "all" ? "" : value)}>
+          <SelectTrigger className="w-40">
+            <SelectValue placeholder="Todos" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Todos</SelectItem>
+            {SOURCE_OPTIONS.map((option) => (
+              <SelectItem key={option.value} value={option.value}>
+                {option.label}
               </SelectItem>
             ))}
           </SelectContent>

@@ -8,6 +8,7 @@ export interface ListConversationsParams {
   status?: string;
   dateFrom?: string;
   dateTo?: string;
+  source?: string;
   cursor?: string;
   limit?: number;
 }

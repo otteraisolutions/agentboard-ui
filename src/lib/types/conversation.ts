@@ -12,6 +12,7 @@ export interface ConversationSummary {
   userName: string | null;
   internal: boolean;
   label: string | null;
+  source: string | null;
 }
 
 export interface ChatMessage {

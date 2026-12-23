@@ -31,6 +31,7 @@ export function ConversationsTable({
             <TableHead>Nombre</TableHead>
             <TableHead>Estado</TableHead>
             <TableHead>Tema</TableHead>
+            <TableHead>Origen</TableHead>
             <TableHead>Mensajes</TableHead>
             <TableHead>Iniciada</TableHead>
             <TableHead>Último mensaje</TableHead>
@@ -58,6 +59,7 @@ export function ConversationsTable({
                 <StatusBadge status={conversation.status} />
               </TableCell>
               <TableCell className="text-muted-foreground">{conversation.topic ?? "—"}</TableCell>
+              <TableCell>{conversation.source === "web" ? <Badge variant="secondary">Página web</Badge> : <span className="text-muted-foreground">—</span>}</TableCell>
               <TableCell>{conversation.messageCount ?? "—"}</TableCell>
               <TableCell className="text-muted-foreground">{formatDate(conversation.startedAt)}</TableCell>
               <TableCell className="text-muted-foreground">{formatDate(conversation.lastMessageAt)}</TableCell>
